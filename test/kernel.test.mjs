@@ -328,12 +328,12 @@ test('RS-003 Pre-Arrival Carrying-Capacity Locks: golden clearance vs. Silence-G
   );
 });
 
-test('Spec 04 Multi-Density Syntrophic Roads & Open Canals: sunken rain-garden hydrology, two-way brownfield & horizontal open-canal clearance, and watched-red floor checks', () => {
+test('Spec 04 Shielded 3-Lane Syntrophic Street Reclamation: 3-tier downward cistern-moat hydrology, >=100%-overlap slalom & 0.0m pedestrian plaza table clearance, and watched-red floor checks', () => {
   const loadedRoad = validateMechanismSpec(syntrophicRoadSpec);
   assert.equal(loadedRoad.id, 'syntrophic-road-reclamation');
   assert.deepEqual(loadedRoad.requiredCapitalList, ['ecological', 'social', 'infrastructural']);
 
-  // 1. Conserved Regime-I two-way sunken canal (-45cm) -> curb-cut sunken rain-garden tree bowls (-85cm) water balance (liters)
+  // 1. Conserved 3-lane street reclamation (-0.40m cobble trough -> flush boulder-notch downward capture into -1.25m rain-garden moat & -3.0m aljibe cisterns)
   const twoWayRainGardenBalance = validateMaterialBalance({
     opening: 500,
     imports: 0,

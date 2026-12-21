@@ -1,13 +1,16 @@
 {
   "id": "syntrophic-road-reclamation",
-  "version": "1.4.0",
-  "label": "Pulse-and-Split Dry River-Cobblestone Arroyo & Giant Subterranean Cistern (Aljibe) specification: dry -1.2m cobblestone S-swerves drain via flush curb-slot grates into -1.8m dry-mulch tree basins and -3.5 to -5.0m covered subterranean cistern vaults inside One Big Path-Splitting Central Island (anchoring 3.4m-headroom flat-slab pedestrian land-bridge underpasses; street carries water ONLY as hurricane emergency overflow after cisterns reach 100%) (SYN-006, SYN-007, SYN-008, SYN-011, SYN-025)",
+  "version": "2.0.0",
+  "label": "Shielded 3-Lane Syntrophic Street Reclamation & Subterranean Cistern (Aljibe) specification: 3-tier downward section (0.0m promenades & cantilevered boardwalks -> -1.25m below-grade rain-garden moat + covered -2.5 to -4.0m aljibe cisterns -> embedded Sierra granite crash boulders with flush downward water-inlet notches -> -0.40m bone-dry 2.5m river-cobblestone slalom trough), >=100%-overlap excavated sunken tree chicanes, rumble cobbles, continuous 0.0m twin-boulder pedestrian-priority plaza tables, and One Big Path-Splitting Central Stepwell Oasis (SYN-006, SYN-007, SYN-008, SYN-011, SYN-025)",
   "touchesConcepts": ["SYN-006", "SYN-007", "SYN-008", "SYN-011", "SYN-025"],
   "realitySignals": ["RS-002", "RS-003"],
   "requiredCapitals": ["ecological", "social", "infrastructural"],
   "nodeTypes": [
     "municipal-or-steward-corridor",
     "impervious-road-runoff",
+    "recessed-cobble-slalom-trough",
+    "below-grade-cistern-moat",
+    "pedestrian-priority-plaza-table",
     "two-way-sunken-vehicle-canal",
     "undulating-arroyo-underpass-portal",
     "pedestrian-land-bridge-third-space",
@@ -20,6 +23,7 @@
   "relationTypes": [
     "harvests-runoff-into",
     "spills-downward-via-curb-cut-into",
+    "ramps-up-across-pedestrian-table",
     "dips-beneath-land-bridge",
     "shapes-sinusoidal-chicane",
     "shields-pedestrian-pocket",
