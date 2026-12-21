@@ -1,0 +1,16 @@
+{
+  "name": "@syntrophic/development",
+  "version": "0.1.0",
+  "description": "Syntrophic Development: successional settlement corridors, conserved six-capital material balances, and data-driven coordination engines with Silence Gate.",
+  "type": "module",
+  "license": "Apache-2.0",
+  "main": "./src/index.mjs",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "check": "./checks/check.sh"
+  },
+  "dependencies": {}
+}

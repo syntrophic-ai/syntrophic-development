@@ -1,0 +1,4 @@
+node_modules/
+internal/
+.DS_Store
+*.log

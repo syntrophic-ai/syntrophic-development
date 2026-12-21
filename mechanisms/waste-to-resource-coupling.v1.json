@@ -1,0 +1,22 @@
+{
+  "id": "waste-to-resource-coupling",
+  "version": "1.0.0",
+  "label": "Syntrophic waste-to-resource cross-feeding across local participants (SYN-006, SYN-007)",
+  "touchesConcepts": ["SYN-006", "SYN-007", "SYN-020", "SYN-021", "SYN-023"],
+  "nodeTypes": [
+    "participant",
+    "residual-offer",
+    "metabolic-demand",
+    "coupling-candidate"
+  ],
+  "relationTypes": [
+    "offers-residual",
+    "requires-input",
+    "couples-with",
+    "constrained-by"
+  ],
+  "silenceGate": {
+    "minEvidenceRefs": 2,
+    "minConfidenceLow": 0.65
+  }
+}

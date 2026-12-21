@@ -1,0 +1,22 @@
+{
+  "id": "successional-stage-readiness",
+  "version": "1.0.0",
+  "label": "Backward viability gate for advancing a settlement micro-nucleus between successional stages (SYN-005, SYN-012)",
+  "touchesConcepts": ["SYN-005", "SYN-008", "SYN-012", "SYN-025"],
+  "nodeTypes": [
+    "site-parcel",
+    "viability-boundary",
+    "baseline-measurement",
+    "stage-transition-proposal"
+  ],
+  "relationTypes": [
+    "bounded-by",
+    "evidenced-by",
+    "advances-to",
+    "blocked-by"
+  ],
+  "silenceGate": {
+    "minEvidenceRefs": 2,
+    "minConfidenceLow": 0.70
+  }
+}
