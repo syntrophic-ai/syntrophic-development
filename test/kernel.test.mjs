@@ -22,6 +22,9 @@ const stageReadinessSpec = JSON.parse(
 const preArrivalCapacitySpec = JSON.parse(
   readFileSync(join(ROOT, 'mechanisms/pre-arrival-carrying-capacity.v1.json'), 'utf-8'),
 );
+const syntrophicRoadSpec = JSON.parse(
+  readFileSync(join(ROOT, 'mechanisms/syntrophic-road-reclamation.v1.json'), 'utf-8'),
+);
 
 test('Zero runtime dependencies invariant (Seam 5)', () => {
   const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf-8'));
@@ -322,5 +325,86 @@ test('RS-003 Pre-Arrival Carrying-Capacity Locks: golden clearance vs. Silence-G
         },
       ]),
     /\[LIVING_FLOOR_BREACH\].*social/,
+  );
+});
+
+test('Spec 04 Brownfield Syntrophic Road Reclamation: stormwater bioswale conservation, merchant pocket clearance, and watched-red floor checks', () => {
+  const loadedRoad = validateMechanismSpec(syntrophicRoadSpec);
+  assert.equal(loadedRoad.id, 'syntrophic-road-reclamation');
+  assert.deepEqual(loadedRoad.requiredCapitalList, ['ecological', 'social', 'infrastructural']);
+
+  // Conserved arid Baja storm-pulse road-runoff -> sunken palo blanco bioswale water balance (liters)
+  const runoffBalance = validateMaterialBalance({
+    opening: 500,
+    imports: 0,
+    local_production: 18000, // storm sheetflow harvested off sinuous road crown
+    internal_use: 9500, // deep root-zone infiltration for palo blanco & mesquite shade trees
+    coupled_transfers: 4200, // overflow recharge to adjacent third-space planter pockets
+    exports: 0,
+    dissipative_sinks: 1290, // surface evaporation
+    closing: 3500, // cistern & sub-soil moisture reserve
+    residual_error: 10,
+    max_tolerance: 25,
+    required_maintenance_hours: 36,
+    funded_maintenance_hours: 48,
+  });
+  assert.equal(runoffBalance.valid, true);
+
+  const roadGraph = {
+    nodes: [
+      { id: 'todos-santos-calle-corridor', type: 'municipal-or-steward-corridor', actor_kind: 'constituted_organisation' },
+      { id: 'asphalt-crown-catchment', type: 'impervious-road-runoff' },
+      { id: 'palo-blanco-bioswale-01', type: 'sunken-bioswale-tree-receptacle', actor_kind: 'stewarded_ecological_entity' },
+      { id: 'granite-boulder-shield-01', type: 'boulder-canopy-pedestrian-shield' },
+      { id: 'shaded-plaza-pocket-01', type: 'reclaimed-third-space-pocket' },
+      { id: 'baja-artisan-kiosk-01', type: 'non-market-merchant-stall', actor_kind: 'human_individual' },
+    ],
+    relations: [
+      { type: 'harvests-runoff-into', from: 'asphalt-crown-catchment', to: 'palo-blanco-bioswale-01' },
+      { type: 'shapes-sinusoidal-chicane', from: 'palo-blanco-bioswale-01', to: 'todos-santos-calle-corridor' },
+      { type: 'shields-pedestrian-pocket', from: 'granite-boulder-shield-01', to: 'shaded-plaza-pocket-01' },
+      { type: 'hosts-stewarded-merchant', from: 'shaded-plaza-pocket-01', to: 'baja-artisan-kiosk-01' },
+    ],
+  };
+
+  const cleared = evaluateCouplingCandidates(loadedRoad, roadGraph, [
+    {
+      id: 'la-ventana-chicane-pocket-a',
+      proposed_by_kind: 'constituted_organisation',
+      requires_human_ratification: true,
+      confidence_low: 0.82,
+      confidence_high: 0.93,
+      evidence_node_ids: ['palo-blanco-bioswale-01', 'granite-boulder-shield-01', 'shaded-plaza-pocket-01'],
+      capital_vector: {
+        capitals: {
+          ecological: { scale: 'corridor', basis: 'measured', living_floor_breached: false },
+          social: { scale: 'corridor', basis: 'measured', living_floor_breached: false },
+          infrastructural: { scale: 'corridor', basis: 'measured', living_floor_breached: false },
+        },
+      },
+    },
+  ]);
+  assert.equal(cleared.surfaced.length, 1);
+
+  // Watched-red: emergency access / pedestrian safety breach in infrastructural capital must block
+  assert.throws(
+    () =>
+      evaluateCouplingCandidates(loadedRoad, roadGraph, [
+        {
+          id: 'unsafe-unshielded-pocket',
+          proposed_by_kind: 'constituted_organisation',
+          confidence_low: 0.84,
+          confidence_high: 0.91,
+          evidence_node_ids: ['palo-blanco-bioswale-01', 'granite-boulder-shield-01', 'shaded-plaza-pocket-01'],
+          capital_vector: {
+            capitals: {
+              ecological: { scale: 'corridor', basis: 'measured', living_floor_breached: false },
+              social: { scale: 'corridor', basis: 'measured', living_floor_breached: false },
+              infrastructural: { scale: 'corridor', basis: 'measured', living_floor_breached: true },
+            },
+          },
+        },
+      ]),
+    /\[LIVING_FLOOR_BREACH\].*infrastructural/,
   );
 });

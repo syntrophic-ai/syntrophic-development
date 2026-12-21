@@ -1,0 +1,27 @@
+{
+  "id": "syntrophic-road-reclamation",
+  "version": "1.0.0",
+  "label": "Brownfield street right-of-way reclamation coupling sinusoidal traffic calming, road-runoff bioswale tree receptacles, boulder pedestrian shields, community third spaces, and non-market local merchant micro-stalls (SYN-006, SYN-008, SYN-011, SYN-025)",
+  "touchesConcepts": ["SYN-006", "SYN-007", "SYN-008", "SYN-011", "SYN-025"],
+  "realitySignals": ["RS-002", "RS-003"],
+  "requiredCapitals": ["ecological", "social", "infrastructural"],
+  "nodeTypes": [
+    "municipal-or-steward-corridor",
+    "impervious-road-runoff",
+    "sunken-bioswale-tree-receptacle",
+    "boulder-canopy-pedestrian-shield",
+    "reclaimed-third-space-pocket",
+    "non-market-merchant-stall"
+  ],
+  "relationTypes": [
+    "harvests-runoff-into",
+    "shapes-sinusoidal-chicane",
+    "shields-pedestrian-pocket",
+    "hosts-stewarded-merchant",
+    "reclaims-corridor"
+  ],
+  "silenceGate": {
+    "minEvidenceRefs": 3,
+    "minConfidenceLow": 0.75
+  }
+}
