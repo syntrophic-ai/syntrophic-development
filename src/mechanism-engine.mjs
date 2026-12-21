@@ -1,8 +1,10 @@
 /**
  * Data-Driven Swappable Coordination Mechanism & Silence Gate Kernel
- * (Seam 1 Agent Rule, Seam 5 Pure Kernels, RS-002 Silence Gate).
+ * (Seam 1 Agent Rule, Seam 5 Pure Kernels, RS-002 Silence Gate, RS-003 Pre-Arrival Living-Floor Locks).
  * Zero runtime dependencies.
  */
+
+import { CANONICAL_CAPITALS, validateSixCapitalVector } from './balance.mjs';
 
 export const VALID_ACTOR_KINDS = new Set([
   'human_individual',
@@ -47,10 +49,24 @@ export function validateMechanismSpec(spec) {
     throw new MechanismError('INVALID_SILENCE_GATE', 'Mechanism spec requires a valid silenceGate { minEvidenceRefs, minConfidenceLow }.');
   }
 
+  if (spec.requiredCapitals !== undefined) {
+    if (
+      !Array.isArray(spec.requiredCapitals) ||
+      spec.requiredCapitals.length === 0 ||
+      spec.requiredCapitals.some((cap) => !CANONICAL_CAPITALS.includes(cap))
+    ) {
+      throw new MechanismError(
+        'INVALID_REQUIRED_CAPITALS',
+        'Mechanism spec requiredCapitals must be a non-empty subset of CANONICAL_CAPITALS.',
+      );
+    }
+  }
+
   return Object.freeze({
     ...spec,
     nodeTypeSet: new Set(spec.nodeTypes),
     relationTypeSet: new Set(spec.relationTypes),
+    requiredCapitalList: spec.requiredCapitals ? Object.freeze([...spec.requiredCapitals]) : Object.freeze([]),
   });
 }
 
@@ -141,6 +157,27 @@ export function evaluateCouplingCandidates(loadedSpec, graph, candidates) {
     }
     if (candidate.confidence_low < spec.silenceGate.minConfidenceLow) {
       reasons.push(`below_confidence_floor(${candidate.confidence_low}<${spec.silenceGate.minConfidenceLow})`);
+    }
+
+    if (spec.requiredCapitalList.length > 0) {
+      if (!candidate.capital_vector) {
+        for (const reqCap of spec.requiredCapitalList) {
+          reasons.push(`required_capital_not_estimated(${reqCap})`);
+        }
+      } else {
+        const vectorOutcome = validateSixCapitalVector(candidate.capital_vector);
+        if (vectorOutcome.status === 'blocked_by_floor_breach') {
+          throw new MechanismError(
+            'LIVING_FLOOR_BREACH',
+            `Candidate "${candidate.id}" blocked by non-averageable living-floor breach in [${vectorOutcome.breached_floors.join(', ')}] (SYN-025, RS-003).`,
+          );
+        }
+        for (const reqCap of spec.requiredCapitalList) {
+          if (vectorOutcome.not_estimated.includes(reqCap)) {
+            reasons.push(`required_capital_not_estimated(${reqCap})`);
+          }
+        }
+      }
     }
 
     const evaluated = {

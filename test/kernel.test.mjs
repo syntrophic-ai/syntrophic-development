@@ -19,6 +19,9 @@ const wasteToResourceSpec = JSON.parse(
 const stageReadinessSpec = JSON.parse(
   readFileSync(join(ROOT, 'mechanisms/successional-stage-readiness.v1.json'), 'utf-8'),
 );
+const preArrivalCapacitySpec = JSON.parse(
+  readFileSync(join(ROOT, 'mechanisms/pre-arrival-carrying-capacity.v1.json'), 'utf-8'),
+);
 
 test('Zero runtime dependencies invariant (Seam 5)', () => {
   const pkg = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf-8'));
@@ -192,5 +195,132 @@ test('Swappable JSON mechanisms, Seam 1 Agent Rule, and RS-002 Silence Gate', ()
         },
       ]),
     /\[AI_AUTO_EXECUTION_FORBIDDEN\]/,
+  );
+});
+
+test('RS-003 Pre-Arrival Carrying-Capacity Locks: golden clearance vs. Silence-Gate & Ecological/Social living-floor rejections', () => {
+  const loadedPreArrival = validateMechanismSpec(preArrivalCapacitySpec);
+  assert.equal(loadedPreArrival.id, 'pre-arrival-carrying-capacity');
+  assert.deepEqual(loadedPreArrival.requiredCapitalList, ['ecological', 'social']);
+
+  const graph = {
+    nodes: [
+      { id: 'meridian-baja-operator', type: 'canopy-operator', actor_kind: 'constituted_organisation' },
+      { id: 'cabo-pulmo-marine-reserve', type: 'biosphere-corridor', actor_kind: 'stewarded_ecological_entity' },
+      { id: 'todos-santos-residential', type: 'residential-neighbourhood', actor_kind: 'constituted_organisation' },
+      { id: 'conanp-shift-slot-t48h', type: 'permit-shift-readiness' },
+      { id: 'curfew-2200-daylight-1630', type: 'curfew-compliance-lock' },
+      { id: 'dive-culinary-window-01', type: 'excursion-clearance-window' },
+    ],
+    relations: [
+      { type: 'touches-corridor', from: 'meridian-baja-operator', to: 'cabo-pulmo-marine-reserve' },
+      { type: 'borders-neighbourhood', from: 'meridian-baja-operator', to: 'todos-santos-residential' },
+      { type: 'attested-by-permit', from: 'dive-culinary-window-01', to: 'conanp-shift-slot-t48h' },
+      { type: 'bounded-by-curfew', from: 'dive-culinary-window-01', to: 'curfew-2200-daylight-1630' },
+      { type: 'clears-excursion', from: 'meridian-baja-operator', to: 'dive-culinary-window-01' },
+    ],
+  };
+
+  const validCapitals = {
+    capitals: {
+      ecological: { scale: 'watershed', basis: 'measured', living_floor_breached: false },
+      social: { scale: 'corridor', basis: 'measured', living_floor_breached: false },
+      financial: { scale: 'parcel', basis: 'estimated', living_floor_breached: false },
+    },
+  };
+
+  // 1. Golden clearance: permit + curfew + corridor refs verified & Ecological + Social floors intact
+  const cleared = evaluateCouplingCandidates(loadedPreArrival, graph, [
+    {
+      id: 'excursion-t48h-valid',
+      proposed_by_kind: 'constituted_organisation',
+      requires_human_ratification: true,
+      confidence_low: 0.86,
+      confidence_high: 0.95,
+      evidence_node_ids: ['cabo-pulmo-marine-reserve', 'conanp-shift-slot-t48h', 'curfew-2200-daylight-1630'],
+      capital_vector: validCapitals,
+    },
+  ]);
+  assert.equal(cleared.surfaced.length, 1);
+  assert.equal(cleared.silenced.length, 0);
+  assert.equal(cleared.surfaced[0].id, 'excursion-t48h-valid');
+
+  // 2. Watched-red Silence Gate: Social capital 'not_estimated' or Ecological omitted ('absent'), or missing curfew lock ref
+  const silencedOutcome = evaluateCouplingCandidates(loadedPreArrival, graph, [
+    {
+      id: 'excursion-social-unestimated',
+      proposed_by_kind: 'software_ai_participant',
+      confidence_low: 0.88,
+      confidence_high: 0.94,
+      evidence_node_ids: ['cabo-pulmo-marine-reserve', 'conanp-shift-slot-t48h', 'curfew-2200-daylight-1630'],
+      capital_vector: {
+        capitals: {
+          ecological: { scale: 'watershed', basis: 'measured', living_floor_breached: false },
+          social: 'not_estimated',
+        },
+      },
+    },
+    {
+      id: 'excursion-ecological-absent-and-missing-curfew',
+      proposed_by_kind: 'software_ai_participant',
+      confidence_low: 0.85,
+      confidence_high: 0.92,
+      evidence_node_ids: ['cabo-pulmo-marine-reserve', 'conanp-shift-slot-t48h'], // missing 3rd curfew ref!
+      capital_vector: {
+        capitals: {
+          social: { scale: 'corridor', basis: 'measured', living_floor_breached: false },
+        },
+      },
+    },
+  ]);
+  assert.equal(silencedOutcome.surfaced.length, 0);
+  assert.equal(silencedOutcome.silenced.length, 2);
+  assert.deepEqual(silencedOutcome.silenced[0].silence_reasons, ['required_capital_not_estimated(social)']);
+  assert.deepEqual(silencedOutcome.silenced[1].silence_reasons, [
+    'insufficient_evidence(2<3)',
+    'required_capital_not_estimated(ecological)',
+  ]);
+
+  // 3. Watched-red non-harm lock: Ecological reef carrying-capacity breach throws LIVING_FLOOR_BREACH despite financial surplus
+  assert.throws(
+    () =>
+      evaluateCouplingCandidates(loadedPreArrival, graph, [
+        {
+          id: 'excursion-reef-overcap',
+          proposed_by_kind: 'constituted_organisation',
+          confidence_low: 0.9,
+          confidence_high: 0.96,
+          evidence_node_ids: ['cabo-pulmo-marine-reserve', 'conanp-shift-slot-t48h', 'curfew-2200-daylight-1630'],
+          capital_vector: {
+            capitals: {
+              ecological: { scale: 'watershed', basis: 'measured', living_floor_breached: true },
+              social: { scale: 'corridor', basis: 'measured', living_floor_breached: false },
+              financial: { scale: 'parcel', basis: 'measured', living_floor_breached: false },
+            },
+          },
+        },
+      ]),
+    /\[LIVING_FLOOR_BREACH\].*ecological/,
+  );
+
+  // 4. Watched-red non-harm lock: Social 22:00 neighbourhood curfew breach throws LIVING_FLOOR_BREACH
+  assert.throws(
+    () =>
+      evaluateCouplingCandidates(loadedPreArrival, graph, [
+        {
+          id: 'excursion-curfew-breach',
+          proposed_by_kind: 'constituted_organisation',
+          confidence_low: 0.9,
+          confidence_high: 0.96,
+          evidence_node_ids: ['cabo-pulmo-marine-reserve', 'conanp-shift-slot-t48h', 'curfew-2200-daylight-1630'],
+          capital_vector: {
+            capitals: {
+              ecological: { scale: 'watershed', basis: 'measured', living_floor_breached: false },
+              social: { scale: 'corridor', basis: 'measured', living_floor_breached: true },
+            },
+          },
+        },
+      ]),
+    /\[LIVING_FLOOR_BREACH\].*social/,
   );
 });

@@ -1,0 +1,28 @@
+{
+  "id": "pre-arrival-carrying-capacity",
+  "version": "1.0.0",
+  "label": "Pre-arrival biophysical & neighbourhood carrying-capacity locks for Scale-1 Canopy hospitality, culinary, and biosphere-expedition micro-economies (RS-003, SYN-012, SYN-024, SYN-025)",
+  "touchesConcepts": ["SYN-011", "SYN-012", "SYN-024", "SYN-025"],
+  "realitySignals": ["RS-002", "RS-003"],
+  "requiredCapitals": ["ecological", "social"],
+  "nodeTypes": [
+    "canopy-operator",
+    "biosphere-corridor",
+    "residential-neighbourhood",
+    "permit-shift-readiness",
+    "curfew-compliance-lock",
+    "excursion-clearance-window"
+  ],
+  "relationTypes": [
+    "touches-corridor",
+    "borders-neighbourhood",
+    "attested-by-permit",
+    "bounded-by-curfew",
+    "clears-excursion",
+    "blocked-by-floor"
+  ],
+  "silenceGate": {
+    "minEvidenceRefs": 3,
+    "minConfidenceLow": 0.80
+  }
+}

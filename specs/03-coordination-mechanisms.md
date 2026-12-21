@@ -1,9 +1,9 @@
 <!--
 provenance:
-  source: distilled from syntrophic-ai/vision-workspace M001 & Reality Signal RS-002
+  source: distilled from syntrophic-ai/vision-workspace M001 & Reality Signals RS-002, RS-003
   claim-status: proposal
   operational-status: specified
-  last-reviewed: 2026-12-20
+  last-reviewed: 2026-12-21
 -->
 
 # 03 — Data-Driven Coordination Mechanisms & The Silence Gate
@@ -32,4 +32,4 @@ Fire-testing in `vision-workspace` M001 (`RS-002`) proved that naive matching en
 `evaluateCouplingCandidates` enforces a mandatory **Silence Gate**:
 1. Every candidate coupling must cite at least `minEvidenceRefs` concrete graph observations (measured resource stream, dated capacity offer, or verified physical proximity).
 2. Compatibility confidence (`confidence_low`..`confidence_high`, expressed as a range rather than a false point score) must clear the mechanism's `silenceThreshold` on its lower bound (`confidence_low >= silenceThreshold`).
-3. Where a candidate falls below `minEvidenceRefs` or `silenceThreshold`, the engine **abstains cleanly (`status: "silenced"`)** rather than emitting ungrounded noise. Silence is a successful, honest engineering outcome.
+3. Where a candidate falls below `minEvidenceRefs`, falls below `minConfidenceLow`, or leaves a mechanism's `requiredCapitals` (`SYN-025`, e.g. `ecological` and `social` in [`mechanisms/pre-arrival-carrying-capacity.v1.json`](../mechanisms/pre-arrival-carrying-capacity.v1.json) per `RS-003`) unassessed (`absent` / `"not_estimated"`), the engine **abstains cleanly (`status: "silenced"`)** rather than emitting ungrounded clearance; if any assessed living floor is breached (`living_floor_breached: true`), clearance is rejected outright (`LIVING_FLOOR_BREACH`). Silence is a successful, honest engineering outcome.
