@@ -1,13 +1,15 @@
 {
   "id": "syntrophic-road-reclamation",
-  "version": "1.0.0",
-  "label": "Brownfield street right-of-way reclamation coupling sinusoidal traffic calming, road-runoff bioswale tree receptacles, boulder pedestrian shields, community third spaces, and non-market local merchant micro-stalls (SYN-006, SYN-008, SYN-011, SYN-025)",
+  "version": "1.1.0",
+  "label": "Multi-density Syntrophic Road & Open Canal specification coupling sunken vehicle collection troughs (-45cm), deeper curb-cut sunken rain-garden tree basins & arroyo spines (-85 to -120cm), boulder deflection shields, two-way neighborhood footpaths, and horizontal civic/non-market merchant terraces (SYN-006, SYN-007, SYN-008, SYN-011, SYN-025)",
   "touchesConcepts": ["SYN-006", "SYN-007", "SYN-008", "SYN-011", "SYN-025"],
   "realitySignals": ["RS-002", "RS-003"],
   "requiredCapitals": ["ecological", "social", "infrastructural"],
   "nodeTypes": [
     "municipal-or-steward-corridor",
     "impervious-road-runoff",
+    "two-way-sunken-vehicle-canal",
+    "open-sunken-arroyo-canal-spine",
     "sunken-bioswale-tree-receptacle",
     "boulder-canopy-pedestrian-shield",
     "reclaimed-third-space-pocket",
@@ -15,6 +17,7 @@
   ],
   "relationTypes": [
     "harvests-runoff-into",
+    "spills-downward-via-curb-cut-into",
     "shapes-sinusoidal-chicane",
     "shields-pedestrian-pocket",
     "hosts-stewarded-merchant",

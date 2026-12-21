@@ -328,53 +328,72 @@ test('RS-003 Pre-Arrival Carrying-Capacity Locks: golden clearance vs. Silence-G
   );
 });
 
-test('Spec 04 Brownfield Syntrophic Road Reclamation: stormwater bioswale conservation, merchant pocket clearance, and watched-red floor checks', () => {
+test('Spec 04 Multi-Density Syntrophic Roads & Open Canals: sunken rain-garden hydrology, two-way brownfield & horizontal open-canal clearance, and watched-red floor checks', () => {
   const loadedRoad = validateMechanismSpec(syntrophicRoadSpec);
   assert.equal(loadedRoad.id, 'syntrophic-road-reclamation');
   assert.deepEqual(loadedRoad.requiredCapitalList, ['ecological', 'social', 'infrastructural']);
 
-  // Conserved arid Baja storm-pulse road-runoff -> sunken palo blanco bioswale water balance (liters)
-  const runoffBalance = validateMaterialBalance({
+  // 1. Conserved Regime-I two-way sunken canal (-45cm) -> curb-cut sunken rain-garden tree bowls (-85cm) water balance (liters)
+  const twoWayRainGardenBalance = validateMaterialBalance({
     opening: 500,
     imports: 0,
-    local_production: 18000, // storm sheetflow harvested off sinuous road crown
-    internal_use: 9500, // deep root-zone infiltration for palo blanco & mesquite shade trees
-    coupled_transfers: 4200, // overflow recharge to adjacent third-space planter pockets
+    local_production: 24000, // storm sheetflow intercepted by two-way sunken cobble canal
+    internal_use: 14500, // downward curb-cut capture into sunken palo blanco & mesquite rain-garden bowls
+    coupled_transfers: 4800, // check-weir overflow into downstream aquifer recharge pit
     exports: 0,
-    dissipative_sinks: 1290, // surface evaporation
-    closing: 3500, // cistern & sub-soil moisture reserve
+    dissipative_sinks: 1190, // surface evaporation
+    closing: 4000, // deep sub-soil sponge & cistern reserve
     residual_error: 10,
     max_tolerance: 25,
     required_maintenance_hours: 36,
     funded_maintenance_hours: 48,
   });
-  assert.equal(runoffBalance.valid, true);
+  assert.equal(twoWayRainGardenBalance.valid, true);
+
+  // 2. Conserved Regime-III expansive horizontal settlement big open Syntrophic Canal (38m wide, -110cm central arroyo garden)
+  const expansiveOpenCanalBalance = validateMaterialBalance({
+    opening: 2000,
+    imports: 0,
+    local_production: 85000, // neighborhood storm pulse collected by split two-way sunken lanes + upper terraces
+    internal_use: 52000, // deep infiltration across central 14m open sunken agroforestry & check-weir arroyo garden
+    coupled_transfers: 18500, // shallow alluvial aquifer recharge feeding horizontal settlement shade canopy
+    exports: 0,
+    dissipative_sinks: 2480,
+    closing: 14000,
+    residual_error: 20,
+    max_tolerance: 30,
+    required_maintenance_hours: 60,
+    funded_maintenance_hours: 72,
+  });
+  assert.equal(expansiveOpenCanalBalance.valid, true);
 
   const roadGraph = {
     nodes: [
-      { id: 'todos-santos-calle-corridor', type: 'municipal-or-steward-corridor', actor_kind: 'constituted_organisation' },
-      { id: 'asphalt-crown-catchment', type: 'impervious-road-runoff' },
-      { id: 'palo-blanco-bioswale-01', type: 'sunken-bioswale-tree-receptacle', actor_kind: 'stewarded_ecological_entity' },
+      { id: 'la-ventana-2way-corridor', type: 'municipal-or-steward-corridor', actor_kind: 'constituted_organisation' },
+      { id: 'two-way-sunken-canal-01', type: 'two-way-sunken-vehicle-canal' },
+      { id: 'expansive-arroyo-spine-01', type: 'open-sunken-arroyo-canal-spine', actor_kind: 'stewarded_ecological_entity' },
+      { id: 'palo-blanco-sunken-raingarden-01', type: 'sunken-bioswale-tree-receptacle', actor_kind: 'stewarded_ecological_entity' },
       { id: 'granite-boulder-shield-01', type: 'boulder-canopy-pedestrian-shield' },
-      { id: 'shaded-plaza-pocket-01', type: 'reclaimed-third-space-pocket' },
+      { id: 'horizontal-terrace-plaza-01', type: 'reclaimed-third-space-pocket' },
       { id: 'baja-artisan-kiosk-01', type: 'non-market-merchant-stall', actor_kind: 'human_individual' },
     ],
     relations: [
-      { type: 'harvests-runoff-into', from: 'asphalt-crown-catchment', to: 'palo-blanco-bioswale-01' },
-      { type: 'shapes-sinusoidal-chicane', from: 'palo-blanco-bioswale-01', to: 'todos-santos-calle-corridor' },
-      { type: 'shields-pedestrian-pocket', from: 'granite-boulder-shield-01', to: 'shaded-plaza-pocket-01' },
-      { type: 'hosts-stewarded-merchant', from: 'shaded-plaza-pocket-01', to: 'baja-artisan-kiosk-01' },
+      { type: 'spills-downward-via-curb-cut-into', from: 'two-way-sunken-canal-01', to: 'palo-blanco-sunken-raingarden-01' },
+      { type: 'spills-downward-via-curb-cut-into', from: 'two-way-sunken-canal-01', to: 'expansive-arroyo-spine-01' },
+      { type: 'shapes-sinusoidal-chicane', from: 'palo-blanco-sunken-raingarden-01', to: 'la-ventana-2way-corridor' },
+      { type: 'shields-pedestrian-pocket', from: 'granite-boulder-shield-01', to: 'horizontal-terrace-plaza-01' },
+      { type: 'hosts-stewarded-merchant', from: 'horizontal-terrace-plaza-01', to: 'baja-artisan-kiosk-01' },
     ],
   };
 
   const cleared = evaluateCouplingCandidates(loadedRoad, roadGraph, [
     {
-      id: 'la-ventana-chicane-pocket-a',
+      id: 'regime-1-la-ventana-two-way-raingarden',
       proposed_by_kind: 'constituted_organisation',
       requires_human_ratification: true,
-      confidence_low: 0.82,
-      confidence_high: 0.93,
-      evidence_node_ids: ['palo-blanco-bioswale-01', 'granite-boulder-shield-01', 'shaded-plaza-pocket-01'],
+      confidence_low: 0.84,
+      confidence_high: 0.94,
+      evidence_node_ids: ['two-way-sunken-canal-01', 'palo-blanco-sunken-raingarden-01', 'granite-boulder-shield-01'],
       capital_vector: {
         capitals: {
           ecological: { scale: 'corridor', basis: 'measured', living_floor_breached: false },
@@ -383,10 +402,25 @@ test('Spec 04 Brownfield Syntrophic Road Reclamation: stormwater bioswale conser
         },
       },
     },
+    {
+      id: 'regime-3-horizontal-open-syntrophic-canal',
+      proposed_by_kind: 'constituted_organisation',
+      requires_human_ratification: true,
+      confidence_low: 0.86,
+      confidence_high: 0.95,
+      evidence_node_ids: ['expansive-arroyo-spine-01', 'granite-boulder-shield-01', 'horizontal-terrace-plaza-01'],
+      capital_vector: {
+        capitals: {
+          ecological: { scale: 'watershed', basis: 'measured', living_floor_breached: false },
+          social: { scale: 'corridor', basis: 'measured', living_floor_breached: false },
+          infrastructural: { scale: 'corridor', basis: 'measured', living_floor_breached: false },
+        },
+      },
+    },
   ]);
-  assert.equal(cleared.surfaced.length, 1);
+  assert.equal(cleared.surfaced.length, 2);
 
-  // Watched-red: emergency access / pedestrian safety breach in infrastructural capital must block
+  // Watched-red: emergency/two-way clearance or pedestrian safety breach in infrastructural capital must block
   assert.throws(
     () =>
       evaluateCouplingCandidates(loadedRoad, roadGraph, [
@@ -395,7 +429,7 @@ test('Spec 04 Brownfield Syntrophic Road Reclamation: stormwater bioswale conser
           proposed_by_kind: 'constituted_organisation',
           confidence_low: 0.84,
           confidence_high: 0.91,
-          evidence_node_ids: ['palo-blanco-bioswale-01', 'granite-boulder-shield-01', 'shaded-plaza-pocket-01'],
+          evidence_node_ids: ['palo-blanco-sunken-raingarden-01', 'granite-boulder-shield-01', 'horizontal-terrace-plaza-01'],
           capital_vector: {
             capitals: {
               ecological: { scale: 'corridor', basis: 'measured', living_floor_breached: false },
