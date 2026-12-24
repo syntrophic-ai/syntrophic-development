@@ -2,3 +2,6 @@ node_modules/
 internal/
 .DS_Store
 *.log
+
+# SpannerCG local index cache (spannercg.json is committed; .spannercg/ is local)
+.spannercg/
